@@ -15,7 +15,13 @@ fn main() {
     let mut sorted_counts: Vec<(u32, u32)> = counts.into_iter().collect();
     sorted_counts.sort_by_key(|p| Reverse(p.1));
 
-    let result: u32 = sorted_counts.iter().take(3).map(|p|p.0).product();
+    let most_result: u32 = sorted_counts.iter().take(3).map(|p|p.0).product();
 
-    println!("{result}");
+     println!("most result: {most_result}");
+
+    let least_result: u32 = sorted_counts.iter().rev().take(3).map(|p|p.0).product();
+
+    println!("least result: {least_result}");
+
+
 }
