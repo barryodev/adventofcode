@@ -7,11 +7,11 @@ fn main() {
 
     let sorted_counts = sort_the_counts(&contents);
 
-    let most_result: u32 = part_one(&sorted_counts);
+    let most_result: u32 = find_the_most_common(&sorted_counts);
 
     println!("most result: {most_result}");
 
-    let least_result: u32 = part_two(&sorted_counts);
+    let least_result: u32 = find_the_least_common(&sorted_counts);
 
     println!("least result: {least_result}");
 }
@@ -30,11 +30,11 @@ fn sort_the_counts(input: &str) -> Vec<(u32, u32)> {
     sorted_counts
 }
 
-fn part_one(sorted_counts: &[(u32, u32)]) -> u32 {
+fn find_the_most_common(sorted_counts: &[(u32, u32)]) -> u32 {
     sorted_counts.iter().take(3).map(|p| p.0).product()
 }
 
-fn part_two(sorted_counts: &[(u32, u32)]) -> u32 {
+fn find_the_least_common(sorted_counts: &[(u32, u32)]) -> u32 {
     sorted_counts.iter().rev().take(3).map(|p| p.0).product()
 }
 
@@ -80,16 +80,16 @@ mod tests {
     }
 
     #[test]
-    fn test_part_one() {
+    fn test_find_the_most_common() {
         let sorted_counts = example_sorted_counts();
 
-        assert_eq!(part_one(&sorted_counts), 186276);
+        assert_eq!(find_the_most_common(&sorted_counts), 186276);
     }
 
     #[test]
-    fn test_part_two() {
+    fn test_find_the_least_common() {
         let sorted_counts = example_sorted_counts();
 
-        assert_eq!(part_two(&sorted_counts), 193050);
+        assert_eq!(find_the_least_common(&sorted_counts), 193050);
     }
 }
