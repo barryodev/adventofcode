@@ -3,8 +3,12 @@ use std::fs;
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let file_contents: String = fs::read_to_string("inputs/day04.txt")?;
 
-    let instruction_count = calculate_barcode_instructions(&file_contents);
+    let instruction_count: u32 = calculate_barcode_instructions(&file_contents);
     println!("Instruction Count: {instruction_count}");
+
+    let long_barcode: &str = &file_contents.lines().collect::<String>();
+    let long_barcode_count: u32 = repair_barcode(long_barcode);
+    println!("Long Barcode Instruction Count: {long_barcode_count}");
 
     Ok(())
 }
@@ -97,5 +101,14 @@ o??v???y
         assert_eq!(repair_barcode("r?g"), 3);
         assert_eq!(repair_barcode("rgby"), 4);
         assert_eq!(repair_barcode("r"), 1);
+    }
+    #[test]
+    fn test_repair_long_barcode() {
+        assert_eq!(
+            repair_barcode(
+                "rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r"
+            ),
+            16
+        )
     }
 }
