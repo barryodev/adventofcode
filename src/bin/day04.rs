@@ -82,18 +82,18 @@ o??v???y
 ??bg?v??
 ??b?????
 ???";
-        let result = calculate_barcode_instructions(&test_barcodes);
+        let result = calculate_barcode_instructions(test_barcodes);
         assert_eq!(result, 16);
     }
 
     #[test]
     fn test_repair_barcode() {
-        assert_eq!(repair_barcode(&"rgbrgbrgbr"), 3);
-        assert_eq!(repair_barcode(&"?rv"), 2);
-        assert_eq!(repair_barcode(&"o??v???y"), 5);
-        assert_eq!(repair_barcode(&"??bg?v??"), 4);
-        assert_eq!(repair_barcode(&"??b?????"), 1);
-        assert_eq!(repair_barcode(&"???"), 1);
+        assert_eq!(repair_barcode("rgbrgbrgbr"), 3);
+        assert_eq!(repair_barcode("?rv"), 2);
+        assert_eq!(repair_barcode("o??v???y"), 5);
+        assert_eq!(repair_barcode("??bg?v??"), 4);
+        assert_eq!(repair_barcode("??b?????"), 1);
+        assert_eq!(repair_barcode("???"), 1);
     }
 
     #[test]
