@@ -1,13 +1,18 @@
 use std::collections::HashSet;
 use std::fs;
 
+const MAX_DISPLAY_VALUE: u64 = 9999;
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let file_contents: String = fs::read_to_string("inputs/day05.txt")?;
 
-    let total: u64 = find_all_possible_numbers_total(
-        &build_operations_from_text(&file_contents).ok_or("couldn't parse buttons")?,
-    );
-    println!("Cook Times Summed: {total}");
+    let operations = build_operations_from_text(&file_contents).ok_or("couldn't parse buttons")?;
+
+    let three_buttons_cook_time: u64 = press_three_buttons_get_total_cook_time(&operations);
+    println!("Three Buttons Cook Times Summed: {three_buttons_cook_time}");
+
+    let any_buttons_cook_time: u64 = press_any_buttons_get_total_cook_time(&operations);
+    println!("Any Buttons Cook Times Summed: {any_buttons_cook_time}");
 
     Ok(())
 }
@@ -65,24 +70,24 @@ fn apply_operation(op: Operation, value: u64) -> Option<u64> {
     }
 }
 
-fn find_all_possible_numbers_total(operations: &[Operation]) -> u64 {
+fn press_three_buttons_get_total_cook_time(operations: &[Operation]) -> u64 {
     let mut distinct_results: HashSet<u64> = HashSet::new();
     distinct_results.insert(0);
 
-    for first_op in operations {
-        let Some(first_value) = apply_operation(*first_op, 0) else {
+    for &first_op in operations {
+        let Some(first_value) = apply_operation(first_op, 0) else {
             continue;
         };
         distinct_results.insert(first_value);
 
-        for second_op in operations {
-            let Some(second_value) = apply_operation(*second_op, first_value) else {
+        for &second_op in operations {
+            let Some(second_value) = apply_operation(second_op, first_value) else {
                 continue;
             };
             distinct_results.insert(second_value);
 
-            for third_op in operations {
-                let Some(third_value) = apply_operation(*third_op, second_value) else {
+            for &third_op in operations {
+                let Some(third_value) = apply_operation(third_op, second_value) else {
                     continue;
                 };
                 distinct_results.insert(third_value);
@@ -93,17 +98,61 @@ fn find_all_possible_numbers_total(operations: &[Operation]) -> u64 {
     distinct_results.iter().sum()
 }
 
+/// Graph search over screen values: each value is explored once,
+/// `seen` stops cycles like 0 → 9 → 0. Vec::pop makes it depth-first;
+/// order doesn't matter since we only need what's reachable.
+fn press_any_buttons_get_total_cook_time(operations: &[Operation]) -> u64 {
+    let mut seen: HashSet<u64> = HashSet::new();
+    seen.insert(0);
+
+    let mut to_explore: Vec<u64> = Vec::new();
+    to_explore.push(0);
+
+    while let Some(value) = to_explore.pop() {
+        for &op in operations {
+            let Some(new_value) = apply_operation(op, value) else {
+                continue;
+            };
+            if new_value > MAX_DISPLAY_VALUE {
+                continue;
+            }
+            if seen.insert(new_value) {
+                to_explore.push(new_value);
+            }
+        }
+    }
+
+    seen.iter().sum()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    const EXAMPLE_BUTTONS: &str = "[9] [*9] [/2] [1->9] [oct] [bksp]";
+
     #[test]
-    fn test_find_all_possible_numbers_total() {
+    fn test_press_three_buttons_get_total_cook_time() {
         assert_eq!(
-            find_all_possible_numbers_total(
-                &build_operations_from_text("[9] [*9] [/2] [1->9] [oct] [bksp]").unwrap()
+            press_three_buttons_get_total_cook_time(
+                &build_operations_from_text(EXAMPLE_BUTTONS).unwrap()
             ),
             4268
+        );
+    }
+
+    #[test]
+    fn test_press_any_buttons_get_total_cook_time() {
+        assert_eq!(
+            press_any_buttons_get_total_cook_time(
+                &build_operations_from_text(EXAMPLE_BUTTONS).unwrap()
+            ),
+            35332647
+        );
+
+        assert_eq!(
+            press_any_buttons_get_total_cook_time(&build_operations_from_text("[9]").unwrap()),
+            11106
         );
     }
 
